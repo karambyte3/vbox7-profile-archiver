@@ -78,7 +78,7 @@ The preview reports the number of distinct uploads found, how many a normal run 
 | Path | Contents |
 | --- | --- |
 | `videos/` | Downloaded videos named by their Vbox7 video IDs, usually as MP4 files. |
-| `misc/metadata.json` | A catalog keyed by video ID. The `author` field stores the uploader shown on the video page when available. Archive runs fill missing authors with the archive account username, including in older entries. Entries can also include the title, upload date, visibility, page URL, view and comment counts, comment text, and relative path to the saved video. |
+| `misc/metadata.json` | A catalog keyed by video ID. The `author` field stores the uploader shown on the video page when available. Archive runs fill missing authors with the archive account username, including in older entries. Entries can also include the title, description, upload date, visibility, page URL, view and comment counts, comment text, and relative path to the saved video. An empty `description` means the video page had no description. Each archive run refreshes descriptions from the video pages, so running again with the same `--output` fills them in for older archives without downloading the videos again. |
 | `misc/viewer-data.js` | A local copy of the catalog for automatic loading in the offline viewer. Like the JSON catalog, it can contain private videos' details and comments. |
 
 When the signed-in player reports a blank source, the archiver saves Vbox7's blank video as `videos/<id>.placeholder.mp4` and saves its animated static overlay once as `videos/vbox7-static.gif`. The catalog keeps the original upload's available metadata and comments, marks the video with `video_is_placeholder`, and links the overlay in `placeholder_static_file`. The run summary counts placeholders separately.
@@ -108,6 +108,12 @@ python vbox7_archive.py YOUR_USERNAME --refresh-viewer
 ```
 
 The viewer runs entirely in your browser and reads local files. Browsing the archive works offline without a server or a Vbox7 sign-in.
+
+### Vbox7-style profile viewer
+
+[vbox7-profile-archive-viewer.html](vbox7-profile-archive-viewer.html) shows the same archive with the look of the Vbox7 profile page. Keep it next to the `vbox7-profile-viewer-assets/` folder, which holds its logo, icons, avatar, and fonts. It loads `misc/viewer-data.js` beside the HTML file. To browse another archive, open the menu (☰) in the header and choose **Отвори папка с архив…**. A folder picked this way stays open until you reload the page.
+
+The page shows 20 uploads per page with preview frames from the local videos. Search filters uploads by title, **Лично съдържание** shows only private and friends-only uploads, and the sort menu next to **Най-нови** orders them by newest, oldest, name, or popularity (views). **Свали видео** saves the local file. Select an upload to play it. Below the player, the viewer shows the description, or *No description*, followed by the saved comments with replies indented. Press Esc or use the browser's Back button to return to the list. The **⋯** menu opens the original page on Vbox7. Placeholders and uploads without a local video keep their details and link to Vbox7.
 
 ## Check or resume an archive
 

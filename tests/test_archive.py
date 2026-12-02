@@ -123,6 +123,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual((reply["parent_id"], reply["author"], reply["date_display"]),
                          ("1", "Reply author", "Reply date"))
 
+    def test_description_comes_from_the_page_block(self):
+        title_only = ('<script type="application/ld+json">{"@type":"VideoObject","name":"Clip","description":"Clip"}'
+                      '</script><div class="video-description">\n\t\t\n\t</div>')
+        self.assertEqual(archive.parse_video(title_only)["description"], "")
+        multiline = '<div class="video-description">\n  First   line<br>Second <a href="#">link</a>\n</div>'
+        self.assertEqual(archive.parse_video(multiline)["description"], "First line\nSecond link")
+        self.assertIsNone(archive.parse_video("<p>No description block</p>")["description"])
+
     def test_malformed_nested_values_are_scoped(self):
         with patch.object(archive, "fetch", return_value={"pagination": [1], "html": ""}):
             self.assertTrue(archive.collect_comments(None, RECORD)[2])

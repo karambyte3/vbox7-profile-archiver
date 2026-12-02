@@ -148,7 +148,19 @@ def parse_video(html):
         "upload_date": upload_date(info.get("uploadDate") or text_at(soup, ".video-stat svg.time + span")),
         "view_count": views if views is not None else number(text_at(soup, ".video-stat svg.views + span")),
         "comment_count": count if count is not None else number(text_at(soup, ".comments-btn .num")),
+        "description": video_description(soup),
     }
+
+def video_description(soup):
+    # JSON-LD repeats the title when an upload has no description, so read the page block instead.
+    node = soup.select_one(".video-description")
+    if node is None:
+        return None
+    for line_break in node.find_all("br"):
+        line_break.replace_with("\n")
+    lines = (" ".join(line.split()) for line in node.get_text().split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
 
 
 def comment_text(item, wrapper, selector, separator=" "):

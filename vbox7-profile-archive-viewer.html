@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Съдържание - Vbox7</title>
+<style>
+  @font-face { font-family: "Commissioner"; font-weight: 300 700; font-display: swap;
+    src: url("vbox7-profile-viewer-assets/commissioner-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Commissioner"; font-weight: 300 700; font-display: swap;
+    src: url("vbox7-profile-viewer-assets/commissioner-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Arimo"; font-weight: 400; font-display: swap;
+    src: url("vbox7-profile-viewer-assets/arimo-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Arimo"; font-weight: 400; font-display: swap;
+    src: url("vbox7-profile-viewer-assets/arimo-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Roboto"; font-weight: 700; font-display: swap;
+    src: url("vbox7-profile-viewer-assets/roboto-bold-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Roboto"; font-weight: 700; font-display: swap;
+    src: url("vbox7-profile-viewer-assets/roboto-bold-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+  :root {
+    --header: #1a1a1a;
+    --line: #ccc;
+    --chip: #ececec;
+    --ink: #000;
+    --title: #191919;
+    --pink: #ff1e79;
+    --modal-bg: #201e23;
+    --modal-muted: #bdbdc4;
+    --sans: "Commissioner", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #fff; color: var(--ink); font: 400 16px/normal var(--sans); min-width: 760px; }
+  body.modal-open { overflow: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Header (1:825 / 19:3) */
+  .site-header { position: sticky; top: 0; z-index: 30; height: 73px; background: var(--header);
+    display: flex; align-items: center; padding: 0 33px 0 30px; }
+  .site-header .logo { display: block; width: 206px; height: 50px; margin-bottom: 3px; }
+  .site-header .logo img { width: 206px; height: 50px; }
+  .header-tools { margin-left: auto; display: flex; align-items: center; }
+  .header-search { position: relative; width: 385px; height: 45px; border-radius: 24px; background: #393939; }
+  .header-search img { position: absolute; left: 12px; top: 12px; width: 22px; height: 22px; }
+  .header-search input { width: 100%; height: 100%; border: 0; background: transparent; color: #fff;
+    padding: 0 18px 0 45px; font-size: 16px; border-radius: 24px; }
+  .header-search input::placeholder { color: #ccc; opacity: 1; }
+  .header-search input:focus-visible { outline-offset: -2px; }
+  .icon-button { display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .bell { margin-left: 24px; width: 24px; height: 27px; }
+  .bell img { width: 24px; height: 27px; }
+  .header-avatar { margin-left: 24px; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; }
+  .header-avatar img { width: 26px; height: 26px; }
+  .menu-wrap { position: relative; margin-left: 23px; }
+  .menu-button { width: 26px; height: 26px; }
+  .menu-button img { width: 26px; height: 26px; }
+
+  .dropdown { position: absolute; right: 0; top: calc(100% + 12px); z-index: 40; min-width: 240px; padding: 6px 0;
+    background: #fff; color: #191919; border-radius: 8px; box-shadow: 0 8px 28px rgba(0, 0, 0, .28); }
+  .dropdown a, .dropdown button { display: block; width: 100%; padding: 10px 18px; border: 0; background: none;
+    text-align: left; font-size: 15px; cursor: pointer; white-space: nowrap; }
+  .dropdown a:hover, .dropdown button:hover { background: #f2f2f2; }
+  .dropdown .meta { padding: 8px 18px 6px; color: #777; font-size: 12px; white-space: normal; max-width: 320px; overflow-wrap: anywhere; }
+
+  /* Layout (1:871) */
+  .layout { display: flex; align-items: flex-start; }
+  /* Fill the height below the header so the sticky column never jumps, and scroll inside it on short windows. */
+  .sidebar { position: sticky; top: 73px; flex: 0 0 300px; width: 300px; height: calc(100vh - 73px);
+    border-right: .8px solid var(--line); display: flex; flex-direction: column;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .content { flex: 1 1 auto; min-width: 0; }
+
+  /* Sidebar (1:872) */
+  .profile-card { position: relative; margin: 0 27px; height: 322.4px; border-bottom: .8px solid var(--line); flex: none; }
+  .profile-avatar { position: absolute; left: 58.1px; top: 30px; width: 129px; height: 129px; border-radius: 50%; overflow: hidden; }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-name { position: absolute; left: 0; right: 0; top: 184px; margin: 0; text-align: center;
+    font: 400 26px/30px "Arimo", Arial, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-follow { position: absolute; left: 0; right: 0; top: 240px; text-align: center; font-size: 14px; text-transform: uppercase; }
+  .profile-toggle { position: absolute; z-index: 1; left: 97.6px; bottom: -24.2px; width: 40px; height: 40px; border-radius: 20px;
+    border: 0; padding: 0; background: var(--chip); display: grid; place-items: center; cursor: pointer; }
+  .profile-toggle:hover { background: #e0e0e0; }
+  .profile-card.collapsed { height: 24px; }
+  .profile-card.collapsed > :not(.profile-toggle) { display: none; }
+  .profile-card.collapsed .profile-toggle .chevron { transform: translateY(2px) rotate(-135deg); }
+  .chevron { width: 7px; height: 7px; border-right: 1.5px solid #000; border-bottom: 1.5px solid #000; transform: translateY(-2px) rotate(45deg); }
+  .side-nav { padding: 0 27px 70px; margin-top: 16px; flex: none; }
+  .side-group { display: grid; gap: 20px; grid-auto-rows: 19.2px; padding: 27px 0; border-bottom: .8px solid var(--line); }
+  .side-group span { font-size: 16px; white-space: nowrap; }
+  .settings { margin-top: auto; height: 60px; background: var(--chip); flex: none;
+    display: grid; place-items: center; font-size: 20px; font-weight: 700; padding-left: 19px; }
+
+  /* Banner (1:923) */
+  .banner { height: 200px; overflow: hidden; }
+  .banner img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Tabs (1:1641) */
+  .tabs { position: sticky; top: 73px; z-index: 5; margin: 10px 0 0 16px; height: 52px; padding: 0 25px; background: #fff; display: flex; }
+  .tabs span { height: 50px; display: flex; align-items: flex-end; padding: 0 6px 10px; margin-right: 10px;
+    border-bottom: 1.6px solid transparent; font: 700 18px/normal "Roboto", Arial, sans-serif; }
+
+  /* Section (1:925) */
+  .section { margin: 30px 0 0 16px; padding: 0 25px; }
+  .filters { position: relative; height: 34px; margin-bottom: 30px; display: flex; align-items: center; }
+  .personal { display: flex; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .personal strong { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .personal .dot { margin: 0 10px; width: 19px; height: 19px; border-radius: 9.5px; background: var(--chip); display: grid; place-items: center; }
+  .personal .dot .chevron { width: 4px; height: 4px; border-width: 1px; transform: translateY(-1px) rotate(45deg); }
+  .personal[aria-pressed="true"] .dot { background: var(--pink); }
+  .personal[aria-pressed="true"] .dot .chevron { border-color: #fff; }
+  .pipe { width: 31px; padding-left: 10px; font-size: 16px; flex: none; }
+  .section-search { position: relative; flex: 0 1 262.875px; max-width: 400px; min-width: 120px; height: 34px; }
+  .section-search input { width: 100%; height: 34px; border: 0; border-radius: 20px; background: var(--chip);
+    padding: 0 48px 0 16px; font: 400 18px/normal "Arimo", Arial, sans-serif; text-overflow: ellipsis; }
+  .section-search input::placeholder { color: #000; opacity: 1; }
+  .section-search input:focus-visible { outline-offset: -2px; }
+  .section-search svg { position: absolute; left: 226px; top: 9px; width: 16px; height: 16px; pointer-events: none; }
+  .playlist { font-size: 16px; white-space: nowrap; }
+  .sort { position: absolute; right: 0; top: 0; z-index: 6; }
+  .sort-button { display: flex; align-items: center; gap: 4px; height: 19.2px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; white-space: nowrap; }
+  .sort-button svg { width: 16px; height: 14px; }
+  .sort-menu { position: absolute; right: 0; top: calc(100% + 9px); min-width: 140px; padding: 4px 0; background: #fff;
+    border: 1px solid #e6e6e6; border-radius: 3px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+  .sort-menu button { display: block; width: 100%; padding: 10px 16px; border: 0; background: none; text-align: left; font-size: 16px; line-height: 19px; white-space: nowrap; cursor: pointer; }
+  .sort-menu button:hover { background: #f2f2f2; }
+
+  /* Grid (1:962) */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); column-gap: 18px; }
+  .card { background: #fff; padding-bottom: 18px; display: flex; flex-direction: column; min-width: 0; }
+  .thumb { position: relative; display: block; width: 100%; aspect-ratio: 208 / 136; overflow: hidden; background: #000; cursor: pointer; padding: 0; border: 0; }
+  .thumb video, .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb .state { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; color: #d8d8dc; font-size: 13px; text-align: center; background: #2a2a2d; }
+  .thumb .badge { position: absolute; left: 6px; bottom: 6px; padding: 4px 8px; border-radius: 4px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 11px; line-height: 1.2; }
+  .card-body { flex: 1; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; }
+  .card-title { display: block; padding: 0 0 8px; border: 0; background: none; color: var(--title); font-size: 16px; text-align: left;
+    width: 100%; overflow-wrap: anywhere; cursor: pointer; }
+  .stats { display: flex; align-items: center; height: 17px; }
+  .stats img.views { width: 20px; height: 13px; }
+  .stats img.time { width: 13px; height: 13px; }
+  .stats span { font-size: 14px; padding: 0 13px 0 6px; white-space: nowrap; }
+  .card-link { font-size: 16px; white-space: nowrap; }
+  .card-link.muted { color: #777; }
+  .empty { grid-column: 1 / -1; padding: 60px 20px; text-align: center; color: #555; font-size: 16px; line-height: 1.5; }
+  .empty button { margin-top: 14px; padding: 9px 20px; border: 0; border-radius: 20px; background: var(--chip); cursor: pointer; }
+
+  /* Pagination (1:1638) */
+  .pager { padding: 40px 0; display: flex; justify-content: center; }
+  .pager ol { display: flex; height: 60px; margin: 0; padding: 0; list-style: none; }
+  .pager li { display: flex; align-items: flex-start; padding: 0 6px; }
+  .pager .page { height: 60px; min-width: 40px; padding: 10px; border: 0; background: none; cursor: pointer;
+    font: 700 16px/40px var(--sans); text-align: center; }
+  .pager .current .page { min-width: 60px; height: 62px; border-bottom: 1.6px solid var(--pink); cursor: default; }
+  .pager .gap { width: 40px; opacity: .3; font: 700 16px/60px var(--sans); text-align: center; }
+  .pager .step { align-items: center; height: 60px; padding: 0 22px; }
+  .pager .step button { position: relative; width: 40px; height: 40px; border: 0; border-radius: 20px; background: #afafaf; cursor: pointer; }
+  .arrow { position: absolute; left: 10px; top: 10px; width: 20px; height: 20px; }
+  .arrow img { position: absolute; }
+  .arrow .a-top { left: 23.92%; right: 23.91%; top: 2.93%; bottom: 44.91%; width: 52.17%; height: 52.16%; }
+  .arrow .a-bottom { left: 23.92%; right: 23.92%; top: 44.91%; bottom: 2.94%; width: 52.16%; height: 52.15%; }
+  .prev .arrow { transform: scaleX(-1); }
+
+  /* Footer (1:1673) */
+  .site-footer { margin: 60px 0 0; background: #161517; color: #fff; padding: 40px 40px 0;
+    display: grid; grid-template-columns: 60px 160px 160px 160px minmax(300px, 1fr); column-gap: 20px;
+    grid-template-rows: 83.76px 46.16px 75.68px; font-weight: 300; font-size: 14px; }
+  .site-footer .col { grid-row: 1 / span 3; align-self: start; }
+  .site-footer p { margin: 0 0 20px; }
+  .site-footer .c2 { grid-column: 2; }
+  .site-footer .c3 { grid-column: 3; display: flex; gap: 6px; align-items: flex-start; }
+  .site-footer .c3 img { width: 20px; height: 18px; }
+  .site-footer .c4 { grid-column: 4; }
+  .site-footer .right { grid-column: 5; display: flex; justify-content: flex-end; align-items: flex-start; column-gap: 22px; white-space: nowrap; }
+  .site-footer .r1 { grid-row: 1; flex-direction: column; justify-content: flex-start; align-items: flex-end; row-gap: 20.6px; }
+  .site-footer .r1 div { display: flex; column-gap: 22px; }
+  .site-footer .r2 { grid-row: 2; }
+  .site-footer .r2 span:first-child { margin-right: 11px; }
+  .site-footer .r3 { grid-row: 3; align-items: flex-end; }
+  .site-footer .r3 img { width: 50px; height: 53.9px; margin: -29.5px 0 0 10px; }
+  .site-footer .r3 span { padding-bottom: 20px; }
+
+  /* Video modal (19:2) */
+  .modal { position: fixed; inset: 73px 0 0 0; z-index: 20; overflow-y: auto; background: var(--modal-bg); color: #fff; }
+  /* The design indents the details 140px into a 1280px area and makes them 1022px wide; the player uses the same column. */
+  .modal-inner { --area: min(1280px, calc(100vw - 166px)); position: relative; padding: 30px 83px 60px; }
+  .player, .info { margin-left: calc(var(--area) * .1094); width: calc(var(--area) * .7984); }
+  /* Fixed to the viewport so it stays in place while the video page scrolls. */
+  .modal-close { position: fixed; z-index: 21; right: 33px; top: 97px; width: 40px; height: 40px; border-radius: 50%; background: #393939; }
+  .modal-close svg { display: block; width: 16px; height: 16px; }
+  .modal-close:hover { background: #4a4a4d; }
+  .player { position: relative; aspect-ratio: 1280 / 721; background: #000; overflow: hidden; }
+  .player video { width: 100%; height: 100%; background: #000; }
+  .player .overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .player .notice { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; padding: 24px; color: #e4e4e8; font-size: 18px; }
+  .player .notice a { justify-self: center; padding: 9px 20px; border-radius: 20px; background: #393939; font-size: 15px; }
+  .player .tag { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 13px; }
+  .owner { display: flex; align-items: center; margin-top: 23px; height: 44px; }
+  .owner img.avatar { width: 44px; height: 44px; border-radius: 50%; }
+  .owner strong { margin-left: 10px; font-size: 18px; font-weight: 700; }
+  .owner .follow { margin-left: auto; color: #b8b8bd; font-size: 16px; text-transform: uppercase; }
+  .owner .more-wrap { position: relative; margin-left: 17px; }
+  .owner .more { width: 24px; height: 24px; }
+  .owner .more img { width: 24px; height: 24px; }
+  .video-title { margin: 22px 0 0; font-size: 23px; font-weight: 700; line-height: normal; overflow-wrap: anywhere; }
+  .video-stats { display: flex; align-items: center; margin-top: 8px; color: var(--modal-muted); font-size: 14px; }
+  .video-stats img.views { width: 18px; height: 14px; }
+  .video-stats img.time { width: 14px; height: 14px; margin-left: 16px; }
+  .video-stats span { margin-left: 6px; }
+  .description { margin: 24px 0 0; padding: 16px 18px; border-radius: 8px; background: #2a282d; color: #e6e6ea;
+    font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .description.none { color: var(--modal-muted); }
+  .comments { margin-top: 32px; }
+  .comments h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+  .comments h2 span { color: var(--modal-muted); font-weight: 400; }
+  .comment-list { list-style: none; margin: 0; padding: 0; }
+  .comment { padding: 14px 0; border-top: 1px solid #333137; }
+  .comment .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .comment .author { font-size: 15px; font-weight: 700; }
+  .comment .date { color: #8e8e96; font-size: 13px; }
+  .comment .text { margin: 6px 0 0; color: #dcdce0; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .comment .comment-list { margin: 8px 0 -14px 22px; padding-left: 18px; border-left: 2px solid #3a383e; }
+  .no-comments { color: var(--modal-muted); font-size: 15px; }
+  .modal .dropdown { top: calc(100% + 8px); }
+
+  @media (max-width: 1100px) {
+    .sidebar { display: none; }
+    .tabs, .section { margin-left: 0; }
+    .site-footer { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="#" id="home" aria-label="Vbox7 — към профила"><img src="vbox7-profile-viewer-assets/logo.svg" width="206" height="50" alt=""></a>
+  <div class="header-tools">
+    <label class="header-search">
+      <span class="visually-hidden">Търси</span>
+      <img src="vbox7-profile-viewer-assets/search.svg" width="22" height="22" alt="">
+      <input id="header-search" type="search" placeholder="Търси" autocomplete="off">
+    </label>
+    <span class="icon-button bell" aria-hidden="true"><img src="vbox7-profile-viewer-assets/bell.svg" width="24" height="27" alt=""></span>
+    <span class="header-avatar" aria-hidden="true"><img src="vbox7-profile-viewer-assets/avatar-small.png" width="26" height="26" alt=""></span>
+    <div class="menu-wrap">
+      <button class="icon-button menu-button" id="menu-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Меню">
+        <img src="vbox7-profile-viewer-assets/menu.svg" width="26" height="26" alt="">
+      </button>
+      <div class="dropdown" id="menu" hidden>
+        <button type="button" id="pick-folder">Отвори папка с архив…</button>
+        <div class="meta" id="source-label"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Профил">
+    <section class="profile-card">
+      <div class="profile-avatar"><img src="vbox7-profile-viewer-assets/avatar-profile.jpg" alt=""></div>
+      <h2 class="profile-name" data-username>stefi32</h2>
+      <div class="profile-follow">Следван</div>
+      <button class="profile-toggle" id="profile-toggle" type="button" aria-expanded="true" aria-label="Скрий профила"><span class="chevron"></span></button>
+    </section>
+    <nav class="side-nav" aria-label="Профилно меню">
+      <div class="side-group"><span>Качи видео</span><span>Създай видео албум</span></div>
+      <div class="side-group"><span>Съобщения</span><span>Известия</span></div>
+    </nav>
+    <div class="settings">Настройки</div>
+  </aside>
+
+  <main class="content">
+    <div class="banner"><img src="vbox7-profile-viewer-assets/banner.jpg" alt=""></div>
+    <nav class="tabs" aria-label="Раздели"><span>Начало</span><span>Плейлисти</span><span>История</span></nav>
+    <section class="section">
+      <div class="filters">
+        <button class="personal" id="personal" type="button" aria-pressed="false" title="Покажи само частните видеа и тези за приятели">
+          <strong>Лично съдържание</strong><span class="dot"><span class="chevron"></span></span>
+        </button>
+        <span class="pipe">|</span>
+        <label class="section-search">
+          <span class="visually-hidden">Търси в съдържанието</span>
+          <input id="section-search" type="search" autocomplete="off" placeholder="Търси в публичното съдържание">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="#000" stroke-width="1.6"/><path d="M10.3 10.3 15 15" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </label>
+        <span class="pipe">|</span>
+        <span class="playlist">Пусни в плейлист</span>
+        <div class="sort">
+          <button class="sort-button" id="sort-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Подреди: Най-нови">
+            <span id="sort-label">Най-нови</span>
+            <svg viewBox="0 0 16 14" width="16" height="14" aria-hidden="true"><path d="M1 1.5h14M5 7h10M9 12.5h6" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <div class="sort-menu" id="sort-menu" role="menu" hidden>
+            <button type="button" role="menuitemradio" data-sort="newest" aria-checked="true">Най-нови</button>
+            <button type="button" role="menuitemradio" data-sort="oldest" aria-checked="false">Най-стари</button>
+            <button type="button" role="menuitemradio" data-sort="name" aria-checked="false">Име</button>
+            <button type="button" role="menuitemradio" data-sort="popular" aria-checked="false">Популярност</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <nav class="pager" id="pager" aria-label="Страници"></nav>
+    </section>
+    <footer class="site-footer">
+      <div class="col c2"><p>Общи условия</p></div>
+      <div class="col c3"><img src="vbox7-profile-viewer-assets/facebook.svg" width="20" height="18" alt=""><span>Facebook</span></div>
+      <div class="col c4"><p>Партньорска програма</p><p>Политика за поверителност</p><p>Поверителност</p><p>GDPR Инфо</p><p>Известия</p></div>
+      <div class="right r1"><div><span>Abv.bg</span><span>Vesti.bg</span><span>Gong.bg</span><span>Оhnamama.bg</span><span>Edna.bg</span></div><div><span>Sinoptik.bg</span><span>Grabo.bg</span><span>Pariteni.bg</span></div></div>
+      <div class="right r2"><span>За нас</span><span>Контакт</span><span>Помощ</span><span>VBox7 блог</span></div>
+      <div class="right r3"><span>© 2026 Всички права запазени.</span><img src="vbox7-profile-viewer-assets/united-media.png" width="50" height="54" alt=""></div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal-inner">
+    <button class="icon-button modal-close" id="modal-close" type="button" aria-label="Затвори"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="player" id="player"></div>
+    <div class="info">
+      <div class="owner">
+        <img class="avatar" src="vbox7-profile-viewer-assets/avatar-channel.png" width="44" height="44" alt="">
+        <strong id="modal-author"></strong>
+        <span class="follow">Следван</span>
+        <div class="more-wrap">
+          <button class="icon-button more" id="more-button" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Още опции">
+            <img src="vbox7-profile-viewer-assets/more.svg" width="24" height="24" alt="">
+          </button>
+          <div class="dropdown" id="more-menu" hidden></div>
+        </div>
+      </div>
+      <h1 class="video-title" id="modal-title"></h1>
+      <div class="video-stats">
+        <img class="views" src="vbox7-profile-viewer-assets/views-dark.svg" width="18" height="14" alt="Гледания">
+        <span id="modal-views"></span>
+        <img class="time" src="vbox7-profile-viewer-assets/time-dark.svg" width="14" height="14" alt="Дата на качване">
+        <span id="modal-date"></span>
+      </div>
+      <p class="description" id="modal-description"></p>
+      <section class="comments" aria-labelledby="comments-title">
+        <h2 id="comments-title"></h2>
+        <div id="modal-comments"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<input id="folder-input" type="file" webkitdirectory multiple hidden>
+
+<script>
+"use strict";
+const ASSETS = "vbox7-profile-viewer-assets/";
+const PAGE_SIZE = 20;
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  username: "",
+  uploads: [],
+  files: null,        // Map of archive-relative path -> File when a folder was picked
+  objectUrls: new Map(),
+  broken: new Set(),  // uploads whose catalog path did not load
+  source: "",
+  query: "",
+  personal: false,
+  sort: "newest",
+  page: 1,
+  openedFromList: false,
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function formatDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof value === "string" ? value : "");
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
+}
+
+function formatNumber(value) {
+  return Number.isFinite(value) ? String(value) : "–";
+}
+
+function cleanPath(path) {
+  return typeof path === "string" && path && !path.includes("..") ? path.replace(/^\.?\//, "") : null;
+}
+
+function mediaUrl(path) {
+  const clean = cleanPath(path);
+  if (!clean) return null;
+  if (!state.files) return clean.split("/").map(encodeURIComponent).join("/");
+  const file = state.files.get(clean);
+  if (!file) return null;
+  if (!state.objectUrls.has(clean)) state.objectUrls.set(clean, URL.createObjectURL(file));
+  return state.objectUrls.get(clean);
+}
+
+function uploadUrl(upload) {
+  const url = typeof upload.url === "string" && /^https:\/\/(www\.)?vbox7\.com\//.test(upload.url) ? upload.url : null;
+  return url || `https://www.vbox7.com/play:${encodeURIComponent(upload.id)}`;
+}
+
+function vbox7Link(upload, className) {
+  const link = el("a", className, "Отвори във Vbox7");
+  link.href = uploadUrl(upload);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function media(upload) {
+  const video = state.broken.has(upload.id) ? null : mediaUrl(upload.video_file);
+  const placeholder = Boolean(upload.video_is_placeholder);
+  return { video, placeholder, overlay: placeholder ? mediaUrl(upload.placeholder_static_file) : null };
+}
+
+function loadCatalog(catalog, source) {
+  if (!catalog || typeof catalog !== "object" || !catalog.uploads || typeof catalog.uploads !== "object") {
+    throw new Error("Каталогът няма валиден списък с видеа.");
+  }
+  state.username = typeof catalog.username === "string" ? catalog.username : "";
+  state.uploads = Object.entries(catalog.uploads)
+    .filter(([, record]) => record && typeof record === "object")
+    .map(([id, record], order) => ({ ...record, id: record.id || id, order }));
+  state.source = source;
+  state.page = 1;
+  state.broken.clear();
+  applyUsername();
+  render();
+}
+
+function applyUsername() {
+  const name = state.username || "stefi32";
+  document.title = `Съдържание на ${name} - Vbox7`;
+  document.querySelectorAll("[data-username]").forEach((node) => { node.textContent = name; });
+  $("section-search").placeholder = `Търси в публичното съдържание на ${name}`;
+  $("source-label").textContent = state.source ? `Архив: ${state.source}` : "Няма зареден архив";
+}
+
+function visibleUploads() {
+  const query = state.query.trim().toLocaleLowerCase("bg");
+  const list = state.uploads.filter((upload) => {
+    if (state.personal && upload.visibility !== "private" && upload.visibility !== "friends") return false;
+    return !query || String(upload.title || "").toLocaleLowerCase("bg").includes(query);
+  });
+  const date = (upload) => (typeof upload.upload_date === "string" ? upload.upload_date : "");
+  const views = (upload) => (Number.isFinite(upload.view_count) ? upload.view_count : -1);
+  const sorters = {
+    newest: (a, b) => date(b).localeCompare(date(a)) || a.order - b.order,
+    oldest: (a, b) => date(a).localeCompare(date(b)) || b.order - a.order,
+    name: (a, b) => String(a.title || a.id).localeCompare(String(b.title || b.id), "bg", { sensitivity: "base", numeric: true }) || a.order - b.order,
+    popular: (a, b) => views(b) - views(a) || a.order - b.order,
+  };
+  return list.sort(sorters[state.sort] || sorters.newest);
+}
+
+/* Lazy thumbnails: load a frame only when the card scrolls into view. */
+const thumbObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    thumbObserver.unobserve(entry.target);
+    fillThumb(entry.target);
+  }
+}, { rootMargin: "200px" });
+
+function fillThumb(button) {
+  const upload = state.uploads.find((item) => item.id === button.dataset.id);
+  if (!upload) return;
+  const { video, placeholder, overlay } = media(upload);
+  if (placeholder && overlay) {
+    const img = el("img");
+    img.alt = "";
+    img.src = overlay;
+    button.prepend(img);
+    return;
+  }
+  const frame = el("video");
+  frame.muted = true;
+  frame.preload = "metadata";
+  frame.playsInline = true;
+  frame.setAttribute("aria-hidden", "true");
+  frame.addEventListener("loadedmetadata", () => {
+    frame.currentTime = Math.min(1, (frame.duration || 0) / 2);
+  }, { once: true });
+  frame.addEventListener("error", () => {
+    // The catalog names a file that is not on disk: show it as missing and stop offering a download.
+    state.broken.add(upload.id);
+    frame.remove();
+    if (!button.querySelector(".state")) button.append(el("span", "state", "Няма локално видео"));
+    const link = button.closest(".card")?.querySelector(".card-link");
+    if (link) link.replaceWith(vbox7Link(upload, "card-link muted"));
+  }, { once: true });
+  frame.src = video;
+  button.prepend(frame);
+}
+
+function card(upload) {
+  const { video, placeholder } = media(upload);
+  const item = el("article", "card");
+  const thumb = el("button", "thumb");
+  thumb.type = "button";
+  thumb.dataset.id = upload.id;
+  // The title button is the keyboard target; the picture is a mouse shortcut to the same video.
+  thumb.tabIndex = -1;
+  thumb.setAttribute("aria-hidden", "true");
+  if (video) thumbObserver.observe(thumb);
+  else thumb.append(el("span", "state", "Няма локално видео"));
+  if (placeholder) thumb.append(el("span", "badge", "Заместител"));
+  thumb.addEventListener("click", () => openVideo(upload.id));
+
+  const body = el("div", "card-body");
+  const title = el("button", "card-title", upload.title || upload.id);
+  title.type = "button";
+  title.dataset.id = upload.id;
+  title.addEventListener("click", () => openVideo(upload.id));
+
+  const stats = el("div", "stats");
+  const views = el("img", "views");
+  views.src = `${ASSETS}views.svg`;
+  views.alt = "Гледания";
+  const time = el("img", "time");
+  time.src = `${ASSETS}time.svg`;
+  time.alt = "Дата";
+  stats.append(views, el("span", "", formatNumber(upload.view_count)), time, el("span", "", formatDate(upload.upload_date)));
+
+  let link;
+  if (video && !placeholder) {
+    link = el("a", "card-link", "Свали видео");
+    link.href = video;
+    link.download = cleanPath(upload.video_file).split("/").pop();
+  } else {
+    link = vbox7Link(upload, "card-link muted");
+  }
+  body.append(title, stats, link);
+  item.append(thumb, body);
+  return item;
+}
+
+function pageList(current, total) {
+  if (total <= 12) return Array.from({ length: total }, (_, i) => i + 1);
+  const start = Math.max(1, Math.min(current - 4, total - 11));
+  const end = Math.min(total, start + 9);
+  const pages = [];
+  if (start > 1) pages.push(1, start > 2 ? "…" : 2);
+  for (let page = start; page <= end; page += 1) if (!pages.includes(page)) pages.push(page);
+  if (end < total - 2) pages.push("…");
+  for (const page of [total - 1, total]) if (page > end) pages.push(page);
+  return pages;
+}
+
+function stepButton(kind, label, page) {
+  const li = el("li", `step ${kind}`);
+  const button = el("button");
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  const arrow = el("span", "arrow");
+  for (const [cls, file] of [["a-top", "next-top.svg"], ["a-bottom", "next-bottom.svg"]]) {
+    const img = el("img", cls);
+    img.src = ASSETS + file;
+    img.alt = "";
+    arrow.append(img);
+  }
+  button.append(arrow);
+  button.addEventListener("click", () => goToPage(page));
+  li.append(button);
+  return li;
+}
+
+function goToPage(page) {
+  state.page = page;
+  render();
+  document.querySelector(".tabs").scrollIntoView({ block: "start" });
+}
+
+function render() {
+  const list = visibleUploads();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  state.page = Math.min(Math.max(1, state.page), pages);
+  const grid = $("grid");
+  grid.replaceChildren();
+  thumbObserver.disconnect();
+
+  if (!state.source) {
+    const empty = el("div", "empty");
+    empty.append("Архивът не е зареден. Генерирай misc/viewer-data.js с --refresh-viewer или избери папката с архива.");
+    empty.append(el("br"));
+    const pick = el("button", "", "Избери папка с архив");
+    pick.type = "button";
+    pick.addEventListener("click", () => $("folder-input").click());
+    empty.append(pick);
+    grid.append(empty);
+  } else if (!list.length) {
+    grid.append(el("div", "empty", state.uploads.length ? "Няма видеа, които отговарят на търсенето." : "Архивът няма видеа."));
+  } else {
+    const start = (state.page - 1) * PAGE_SIZE;
+    for (const upload of list.slice(start, start + PAGE_SIZE)) grid.append(card(upload));
+  }
+
+  const pager = $("pager");
+  pager.replaceChildren();
+  if (list.length > PAGE_SIZE) {
+    const ol = el("ol");
+    if (state.page > 1) ol.append(stepButton("prev", "Предишна страница", state.page - 1));
+    for (const page of pageList(state.page, pages)) {
+      if (page === "…") { ol.append(el("li", "gap", "...")); continue; }
+      const li = el("li", page === state.page ? "current" : "");
+      const button = el("button", "page", String(page));
+      button.type = "button";
+      if (page === state.page) button.setAttribute("aria-current", "page");
+      else button.addEventListener("click", () => goToPage(page));
+      li.append(button);
+      ol.append(li);
+    }
+    if (state.page < pages) ol.append(stepButton("next", "Следваща страница", state.page + 1));
+    pager.append(ol);
+  }
+}
+
+/* Video modal */
+function commentTree(comments) {
+  const items = comments.filter((comment) => comment && typeof comment === "object");
+  const ids = new Set(items.map((comment) => comment.id).filter(Boolean));
+  const children = new Map();
+  const roots = [];
+  for (const comment of items) {
+    if (comment.parent_id && ids.has(comment.parent_id) && comment.parent_id !== comment.id) {
+      if (!children.has(comment.parent_id)) children.set(comment.parent_id, []);
+      children.get(comment.parent_id).push(comment);
+    } else {
+      roots.push(comment);
+    }
+  }
+  const build = (list, depth) => {
+    const ul = el("ul", "comment-list");
+    for (const comment of list) {
+      const li = el("li", "comment");
+      const head = el("div", "head");
+      head.append(el("span", "author", comment.author || "Анонимен"));
+      if (comment.date_display) head.append(el("span", "date", comment.date_display));
+      li.append(head, el("p", "text", comment.text || ""));
+      const replies = comment.id && depth < 20 ? children.get(comment.id) : null;
+      if (replies && replies.length) li.append(build(replies, depth + 1));
+      ul.append(li);
+    }
+    return ul;
+  };
+  return build(roots, 0);
+}
+
+function renderPlayer(upload) {
+  const player = $("player");
+  player.replaceChildren();
+  const { video, placeholder, overlay } = media(upload);
+  const missing = () => {
+    player.replaceChildren();
+    const notice = el("div", "notice");
+    notice.append(el("div", "", "Видеото не е запазено локално."), vbox7Link(upload, ""));
+    player.append(notice);
+  };
+  if (!video) return missing();
+  const element = el("video");
+  element.controls = true;
+  element.autoplay = true;
+  element.playsInline = true;
+  element.preload = "metadata";
+  element.src = video;
+  element.addEventListener("error", () => {
+    state.broken.add(upload.id);
+    missing();
+    renderMoreMenu(upload);
+  }, { once: true });
+  player.append(element);
+  if (placeholder) {
+    if (overlay) {
+      const img = el("img", "overlay");
+      img.src = overlay;
+      img.alt = "";
+      player.append(img);
+    }
+    player.append(el("span", "tag", "Заместител от Vbox7 — оригиналът не е наличен"));
+  }
+}
+
+function renderMoreMenu(upload) {
+  const menu = $("more-menu");
+  menu.replaceChildren(vbox7Link(upload, ""));
+  const { video, placeholder } = media(upload);
+  if (video && !placeholder) {
+    const download = el("a", "", "Свали видео");
+    download.href = video;
+    download.download = cleanPath(upload.video_file).split("/").pop();
+    menu.append(download);
+  }
+}
+
+function showVideo(id) {
+  const upload = state.uploads.find((item) => item.id === id);
+  if (!upload) return hideModal();
+  renderPlayer(upload);
+  renderMoreMenu(upload);
+  $("modal-author").textContent = upload.author || state.username || "stefi32";
+  $("modal-title").textContent = upload.title || upload.id;
+  $("modal-views").textContent = formatNumber(upload.view_count);
+  $("modal-date").textContent = formatDate(upload.upload_date);
+  const description = $("modal-description");
+  const text = typeof upload.description === "string" ? upload.description.trim() : "";
+  description.textContent = text || "No description";
+  description.classList.toggle("none", !text);
+
+  const comments = Array.isArray(upload.comments) ? upload.comments : [];
+  const title = $("comments-title");
+  title.replaceChildren("Коментари ");
+  title.append(el("span", "", `(${comments.length})`));
+  const holder = $("modal-comments");
+  holder.replaceChildren(comments.length ? commentTree(comments) : el("p", "no-comments", "Няма коментари."));
+
+  const modal = $("modal");
+  modal.hidden = false;
+  modal.scrollTop = 0;
+  document.body.classList.add("modal-open");
+  $("modal-close").focus({ preventScroll: true });
+}
+
+function hideModal() {
+  const modal = $("modal");
+  if (modal.hidden) return;
+  const video = modal.querySelector("video");
+  if (video) { video.pause(); video.removeAttribute("src"); video.load(); }
+  $("player").replaceChildren();
+  closeMenus();
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+  const title = document.querySelector(`.card-title[data-id="${CSS.escape(state.lastOpened || "")}"]`);
+  if (title) title.focus({ preventScroll: true });
+}
+
+function openVideo(id) {
+  state.lastOpened = id;
+  state.openedFromList = true;
+  location.hash = `video=${encodeURIComponent(id)}`;
+}
+
+function closeVideo() {
+  if (state.openedFromList) { state.openedFromList = false; history.back(); }
+  else history.replaceState(null, "", location.pathname + location.search);
+  hideModal();
+}
+
+function syncRoute() {
+  const match = /^#video=(.+)$/.exec(location.hash);
+  if (match && state.source) {
+    const id = decodeURIComponent(match[1]);
+    state.lastOpened = id;
+    showVideo(id);
+  } else {
+    state.openedFromList = false;
+    hideModal();
+  }
+}
+
+/* Menus */
+function closeMenus() {
+  for (const [buttonId, menuId] of [["menu-button", "menu"], ["more-button", "more-menu"], ["sort-button", "sort-menu"]]) {
+    $(menuId).hidden = true;
+    $(buttonId).setAttribute("aria-expanded", "false");
+  }
+}
+
+function toggleMenu(buttonId, menuId) {
+  const menu = $(menuId);
+  const willOpen = menu.hidden;
+  closeMenus();
+  menu.hidden = !willOpen;
+  $(buttonId).setAttribute("aria-expanded", String(willOpen));
+}
+
+/* Loading */
+function loadAdjacent() {
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "misc/viewer-data.js";
+    script.onload = () => resolve(globalThis.vbox7ViewerCatalog || null);
+    script.onerror = () => resolve(null);
+    document.head.append(script);
+  });
+}
+
+async function loadFolder(fileList) {
+  const files = Array.from(fileList);
+  const catalogs = files.filter((file) => /(^|\/)misc\/metadata\.json$/.test(file.webkitRelativePath || file.name))
+    .sort((a, b) => a.webkitRelativePath.length - b.webkitRelativePath.length);
+  if (!catalogs.length) {
+    alert("В избраната папка няма misc/metadata.json.");
+    return;
+  }
+  const root = catalogs[0].webkitRelativePath.slice(0, -"misc/metadata.json".length);
+  const map = new Map();
+  for (const file of files) {
+    const path = file.webkitRelativePath || file.name;
+    if (path.startsWith(root)) map.set(path.slice(root.length), file);
+  }
+  let catalog;
+  try {
+    catalog = JSON.parse(await catalogs[0].text());
+  } catch {
+    alert("misc/metadata.json не е валиден JSON.");
+    return;
+  }
+  for (const url of state.objectUrls.values()) URL.revokeObjectURL(url);
+  state.objectUrls.clear();
+  state.files = map;
+  history.replaceState(null, "", location.pathname + location.search);
+  hideModal();
+  try {
+    loadCatalog(catalog, root.replace(/\/$/, "") || "избрана папка");
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+/* Events */
+function setQuery(value, from) {
+  state.query = value;
+  state.page = 1;
+  for (const id of ["header-search", "section-search"]) if (id !== from) $(id).value = value;
+  if (!$("modal").hidden) closeVideo();
+  render();
+}
+$("header-search").addEventListener("input", (event) => setQuery(event.target.value, "header-search"));
+$("section-search").addEventListener("input", (event) => setQuery(event.target.value, "section-search"));
+$("profile-toggle").addEventListener("click", () => {
+  const card = document.querySelector(".profile-card");
+  const collapsed = card.classList.toggle("collapsed");
+  $("profile-toggle").setAttribute("aria-expanded", String(!collapsed));
+  $("profile-toggle").setAttribute("aria-label", collapsed ? "Покажи профила" : "Скрий профила");
+});
+$("personal").addEventListener("click", () => {
+  state.personal = !state.personal;
+  state.page = 1;
+  $("personal").setAttribute("aria-pressed", String(state.personal));
+  render();
+});
+$("sort-button").addEventListener("click", (event) => { event.stopPropagation(); toggleMenu("sort-button", "sort-menu"); });
+$("sort-menu").addEventListener("click", (event) => {
+  const option = event.target.closest("[data-sort]");
+  if (!option) return;
+  state.sort = option.dataset.sort;
+  state.page = 1;
+  for (const item of $("sort-menu").querySelectorAll("[data-sort]")) item.setAttribute("aria-checked", String(item === option));
+  $("sort-label").textContent = option.textContent;
+  $("sort-button").setAttribute("aria-label", `Подреди: ${option.textContent}`);
+  closeMenus();
+  $("sort-button").focus();
+  render();
+});
+$("menu-button").addEventListener("click", (event) => { event.stopPropagation(); toggleMenu("menu-button", "menu"); });
+$("more-button").addEventListener("click", (event) => { event.stopPropagation(); toggleMenu("more-button", "more-menu"); });
+$("pick-folder").addEventListener("click", () => { closeMenus(); $("folder-input").click(); });
+$("folder-input").addEventListener("change", (event) => { if (event.target.files.length) loadFolder(event.target.files); event.target.value = ""; });
+$("modal-close").addEventListener("click", closeVideo);
+$("home").addEventListener("click", (event) => {
+  event.preventDefault();
+  if (!$("modal").hidden) closeVideo();
+  window.scrollTo({ top: 0 });
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".dropdown")) closeMenus();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!$("menu").hidden || !$("more-menu").hidden || !$("sort-menu").hidden) { closeMenus(); return; }
+  if (!$("modal").hidden) closeVideo();
+});
+window.addEventListener("hashchange", syncRoute);
+
+(async () => {
+  applyUsername();
+  const catalog = await loadAdjacent();
+  if (catalog) {
+    try {
+      const here = decodeURIComponent(location.pathname.replace(/\/[^/]*$/, "")).replace(/^\/([A-Za-z]:)/, "$1");
+      loadCatalog(catalog, here || "папката до този файл");
+    } catch (error) {
+      render();
+    }
+  } else {
+    render();
+  }
+  syncRoute();
+})();
+</script>
+</body>
+</html>
