@@ -12,6 +12,8 @@
 - On archive runs, fill missing or blank upload authors in the catalog with the account username. Save a nonblank uploader from the video page when available and preserve saved authors when the page omits the uploader.
 - Keep per-video download progress based on bytes received. Show a percentage when the server provides the total size, and report completion only after the video is saved to its final path.
 - Save Vbox7's placeholder MP4 and static GIF only when the signed-in player explicitly returns `src: "blank"`. Preserve the upload's metadata, mark placeholder videos with `video_is_placeholder`, and count them separately from original videos.
+- The page's download control ("Свали файл") is a link to `/download:<id>` with `target="_blank"`, which streams the same file as the player source. The Chrome fallback checks that the link points to the requested video, removes `target` so the download starts in the current tab, and reports a link that sends no file within the timeout.
+- Playwright evaluates Python regex patterns passed to locators as JavaScript regexes, where `\b` only recognizes ASCII letters. Match the end of Cyrillic labels such as "Свали файл" explicitly, for example with `(?:\s|$)`, and test them with `re.ASCII` as the tests do for `DOWNLOAD_LABEL`.
 - `--retry-placeholders` checks for original videos and keeps existing placeholders until a validated original is saved. Dry run counts the same planned attempts. Preserve previously saved comments when a refresh is incomplete.
 - Keep generated archive data, private comments, and session data out of commits and test fixtures. Use synthetic fixtures for offline checks.
 

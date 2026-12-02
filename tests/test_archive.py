@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import re
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -19,6 +20,17 @@ RECORD = {
     "upload_date": "2020-01-01", "view_count": 0,
 }
 VIDEO_PAGE = (b"<html></html>", RECORD["url"])
+
+
+def download_page(url=RECORD["url"]):
+    page = MagicMock()
+    page.url = url
+    download_link(page).get_attribute.return_value = "/download:a"
+    return page
+
+
+def download_link(page):
+    return page.locator.return_value.locator.return_value.first
 
 
 def listing(content):
@@ -47,6 +59,19 @@ class SiteTests(unittest.TestCase):
         with self.assertRaises(archive.ArchiveError):
             archive.parse_listing(listing(""))
         self.assertEqual(archive.parse_listing(listing("<p>No uploads found.</p>")), ([], False))
+
+    def test_download_label_matches_cyrillic_controls_in_the_browser(self):
+        # Playwright evaluates the pattern as a JavaScript regex, where \b only knows ASCII letters.
+        browser_like = re.compile(archive.DOWNLOAD_LABEL.pattern, re.ASCII)
+        for label in ("свали файл", "изтегли", "download video"):
+            with self.subTest(label=label):
+                self.assertIsNotNone(browser_like.search(label))
+        for label in ("Свали файл", "Изтегли видео", "Download", " свали"):
+            with self.subTest(label=label):
+                self.assertIsNotNone(archive.DOWNLOAD_LABEL.search(label))
+        for label in ("Свалител", "Редактирай", "Downloads"):
+            with self.subTest(label=label):
+                self.assertIsNone(archive.DOWNLOAD_LABEL.search(label))
 
     def test_public_redirect_is_incomplete(self):
         with patch.object(archive, "fetch", return_value=(b"", archive.profile_url("owner", "private"))):
@@ -217,8 +242,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(list(self.videos.iterdir()), [])
 
     def test_browser_download_rejects_html(self):
-        page = MagicMock()
-        page.url = RECORD["url"]
+        page = download_page()
         download = page.expect_download.return_value.__enter__.return_value.value
         download.suggested_filename = "synthetic.mp4"
         download.failure.return_value = None
@@ -226,6 +250,34 @@ class ArchiveTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(
             archive.ArchiveError, "recognized video header"
         ):
+            archive.browser_download(page, RECORD, self.videos / "a.mp4")
+        self.assertEqual(list(self.videos.iterdir()), [])
+
+    def test_browser_download_follows_the_link_in_the_same_tab(self):
+        page = download_page()
+        download = page.expect_download.return_value.__enter__.return_value.value
+        download.suggested_filename = "a.mp4"
+        download.failure.return_value = None
+        download.save_as.side_effect = lambda path: path.write_bytes(VIDEO)
+        with contextlib.redirect_stdout(io.StringIO()):
+            saved = archive.browser_download(page, RECORD, self.videos / "a.mp4")
+        link = download_link(page)
+        link.evaluate.assert_called_once_with("link => link.removeAttribute('target')")
+        link.click.assert_called_once()
+        self.assertEqual(saved, self.videos / "a.mp4")
+        self.assertEqual(saved.read_bytes(), VIDEO)
+
+    def test_browser_download_rejects_a_link_to_another_file(self):
+        page = download_page()
+        download_link(page).get_attribute.return_value = "https://www.vbox7.com/download:b"
+        with self.assertRaisesRegex(archive.ArchiveError, "different file"):
+            archive.browser_download(page, RECORD, self.videos / "a.mp4")
+        download_link(page).click.assert_not_called()
+
+    def test_browser_download_reports_a_link_that_sends_no_file(self):
+        page = download_page()
+        page.expect_download.side_effect = archive.BrowserTimeout("Synthetic timeout")
+        with self.assertRaisesRegex(archive.ArchiveError, "did not start a file transfer"):
             archive.browser_download(page, RECORD, self.videos / "a.mp4")
         self.assertEqual(list(self.videos.iterdir()), [])
 

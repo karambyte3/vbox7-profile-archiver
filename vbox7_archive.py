@@ -14,7 +14,7 @@ from time import monotonic, sleep
 from urllib.parse import parse_qs, quote, unquote, urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
-from playwright.sync_api import Error as BrowserError, sync_playwright
+from playwright.sync_api import Error as BrowserError, TimeoutError as BrowserTimeout, sync_playwright
 import requests
 
 from vbox7_storage import (
@@ -29,7 +29,9 @@ PLACEHOLDER_STATIC_URL = ("https://i49.vbox7.com/assets/css/vbox/vboxplayer/"
                           "themes/slickblack/static.gif")
 FILTERS = ("private", "friends", "public")
 VIDEO_ID = re.compile(r"/play:([0-9a-fA-F]+)")
-DOWNLOAD_LABEL = re.compile(r"^\s*(?:изтегли|свали|download)\b", re.IGNORECASE)
+# Playwright runs this as a JavaScript regex, where \b only knows ASCII letters and never
+# matches after a Cyrillic word, so the end of the word is matched explicitly.
+DOWNLOAD_LABEL = re.compile(r"^\s*(?:изтегли|свали|download)(?:\s|$)", re.IGNORECASE)
 EMPTY_LIST = re.compile(
     r"(?:no (?:uploads|videos)(?: found)?|няма (?:качени )?(?:клипове|видеа)|"
     r"няма намерени (?:клипове|видеа))[.!]?", re.IGNORECASE
@@ -399,13 +401,22 @@ def browser_download(page, record, destination):
         if response is not None and not response.ok:
             raise ArchiveError(f"Chrome's video page returned HTTP {response.status}.")
         menu = page.locator("#item-options")
-        action = menu.get_by_text(DOWNLOAD_LABEL).first
+        # get_by_text would return the label's inner <span>, which has no href.
+        action = menu.locator("a", has_text=DOWNLOAD_LABEL).first
         if not action.count():
             return None
+        link = urlsplit(urljoin(BASE, action.get_attribute("href") or ""))
+        if not matches_page(link, urlsplit(f"{BASE}/download:{record['id']}")):
+            raise ArchiveError("The page's download control pointed to a different file.")
+        # Vbox7 opens the link in a new tab, where this page would never see the download.
+        action.evaluate("link => link.removeAttribute('target')")
         if not action.is_visible():
             page.locator('a.drop-trgr[data-id="item-options"]').first.click(timeout=3_000)
-        with page.expect_download(timeout=8_000) as event:
-            action.click(timeout=3_000)
+        try:
+            with page.expect_download(timeout=15_000) as event:
+                action.click(timeout=3_000)
+        except BrowserTimeout:
+            raise ArchiveError("Vbox7's download link did not start a file transfer.") from None
         download = event.value
         suffix = Path(download.suggested_filename).suffix.lower()
         if suffix not in VIDEO_EXTENSIONS:
